@@ -1,0 +1,204 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype,booktabs,enumitem}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{xcolor,eso-pic}
+\definecolor{slatenavy}{HTML}{4A607A}
+\AddToShipoutPictureBG{\AtPageLowerLeft{\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{11mm}){\color{slatenavy}\rule{1.3mm}{1.3mm}}\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{\dimexpr\paperheight-12.3mm\relax}){\color{slatenavy}\rule{1.3mm}{1.3mm}}}}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+\emergencystretch=1.5em
+\raggedbottom
+\hypersetup{
+  pdftitle={Halbeisen and Halbeisen's (2005) Prime-Cube Question Is Answered Affirmatively for p=5},
+  pdfauthor={Dave Goel}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\makeatletter\renewcommand{\paragraph}{\@startsection{paragraph}{4}{0pt}{0.6\baselineskip}{-0.6em}{\normalfont\itshape}}\makeatother
+
+\newcommand{\F}{\mathbb F_5}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathcal R}
+\newcommand{\D}{\mathcal D}
+\newcommand{\Lset}{\mathcal L}
+
+\title[Five-term progressions modulo 125]{Halbeisen and Halbeisen's (2005) Prime-Cube Question Is Answered Affirmatively for $p=5$}
+\author{Dave Goel}
+\subjclass[2020]{Primary 11B25; Secondary 05D10, 05C65}
+\keywords{arithmetic progressions, cyclic groups, hitting sets, prime cubes, computer-assisted proof}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize $\vphantom{1}$\href{https://doi.org/10.5281/zenodo.25826961}{December 31, 2026, 08:55 UTC}\footnotemark[1] \textperiodcentered{} \href{https://mathpreprints.org/LHWDR.MMCFJ}{mathpreprints.org/LHWDR.MMCFJ}
+\end{center}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+Halbeisen and Halbeisen (2005) asked whether, for every prime $p>3$, the largest subset of $\mathbb{Z}/p^3\mathbb{Z}$ containing no $p$-term arithmetic progression of nonzero step has size $(p-1)^3$, singling out $p=5$. We settle the case $p=5$ by a computer-assisted proof: subject to the finite enumerations specified in Sections~2 and~3, the maximum size of such an avoiding subset modulo $125$ is $64$, and equivalently the minimum size of a set meeting every five-term arithmetic progression of nonzero step modulo $125$ is $61$. Every finite test is specified in full alongside its summary counts, while verifying the exclusion of size $65$ requires a fresh computation. The argument gives no conclusion for primes $p\ge 7$.\footnotemark[2]
+\end{abstract}
+\footnotetext[1]{\raggedright Public chronology (UTC; \href{https://mathpreprints.org/LHWDR.MMCFJ}{mathpreprints.org/LHWDR.MMCFJ} and \href{https://github.com/david44hello/paper_five-term-progressions-mod-125/tree/main/timestamps}{timestamp proofs}):
+\begin{itemize}[leftmargin=1.05em,topsep=0.5pt,itemsep=0.2pt,parsep=0pt]\raggedright
+\item \textbf{2026-12-31, 08:55 UTC} --- v1: \href{https://doi.org/10.5281/zenodo.25826961}{doi:10.5281/zenodo.25826961} (latest \href{https://doi.org/10.5281/zenodo.25826960}{25826960}) \textperiodcentered{} \href{https://github.com/david44hello/paper_five-term-progressions-mod-125/tree/v1}{GitHub v1}
+\end{itemize}}
+\footnotetext[2]{\raggedright \mathchardef\UrlBigBreakPenalty=10000 \renewcommand{\UrlFont}{\ttfamily\scriptsize}Lean source link (when available): \url{https://github.com/david44hello/paper_five-term-progressions-mod-125/tree/main/lean}}
+\setcounter{footnote}{2}
+
+\section{Introduction}
+\begin{itemize}
+\item We determine the maximum at $p=5$, the smallest prime in the prime-cube question of Halbeisen and Halbeisen~\cite[\S3, p.~123]{H}.
+\item The proof of the upper bound is computer-assisted and specified in full in Sections~2 and~3: after enumerating the admissible weight arrays of residue classes modulo $25$, each surviving weight array has a suitable progression modulo $25$ on which every admissible initial tuple is excluded within at most two rounds of local tests.
+\end{itemize}
+For $n\ge 2$ and $k\ge 2$ write $\alpha(n,k)$ for the largest size of a set in $\Z/n\Z$ containing no $k$-term arithmetic progression $a,a+d,\ldots,a+(k-1)d$ with $d\ne 0$. We allow repeated terms, although all five terms are distinct in the case at hand. All nonzero steps count, including multiples of $5$ and $25$. We impose no restriction on sums.
+
+Halbeisen and Halbeisen~\cite[Corollary~2.4, Theorem~2.5 and Proposition~2.7]{H} gave the product lower bound $\alpha(p^j,p)\ge(p-1)^j$ for primes $p$ and integers $j\ge1$, proved equality at $j=2$ and showed that $\alpha(27,3)=8$. They singled out $5^3$ in asking about cubes~\cite[\S3, p.~123]{H}. Yang~\cite[Corollary~3.2 and Theorem~3.3]{Y} proved that the base-$5$ digit construction below is maximal under inclusion, which still allows a larger avoiding set that omits some of its points; our upper bound excludes every set of size $65$, including sets that replace points of that construction.
+\begin{theorem}\label{thm:main}
+Subject to the finite enumerations in Sections~2 and~3, $\alpha(125,5)=64$, and equivalently the least number of points meeting every five-term arithmetic progression of nonzero step modulo $125$ is $61$.
+\end{theorem}
+The argument gives no conclusion for primes $p\ge7$ in the cube question.
+
+\paragraph{Lower bound.}
+Take the $64$ residues $x_0+5x_1+25x_2$ with each $x_i\in\{0,1,2,3\}$. Write a nonzero step as $5^j e$ with $5\nmid e$ and $0\le j\le 2$. The digits below position $j$ stay fixed, while digit $j$ runs through all five values. Thus one term falls outside this set.
+
+\paragraph{Reduction for the upper bound.}
+A larger avoiding set would contain an avoiding subset $A$ of size $65$. Write
+\[
+ B_x=\{z\in\F:x+25z\in A\},\qquad w_x=|B_x|\quad(0\le x<25),
+\]
+identifying the field $\F$ of five elements with $\{0,1,2,3,4\}$. The step $25$ gives $w_x\le4$. Our first test lists possible arrays $w$. The second tests whether the same $B_x$ can serve on the different progressions through $x$. Both tests give necessary conditions, so extra candidates in the first test cause no problem.
+
+We next record the order-five case of the affine blocking bound of Jamison~\cite{J} and Brouwer and Schrijver~\cite{BS}, credited by Halbeisen and Halbeisen~\cite[p.~120]{H} in their proof of the prime-square case; for completeness we give a direct polynomial proof at $p=5$.
+
+\begin{lemma}\label{plane}
+If five proper subsets $C_0,\ldots,C_4$ of $\F$ admit no $u,v\in\F$ with $u+iv\in C_i$ for every $i$, then $\sum_i|C_i|\le16$.
+\end{lemma}
+\begin{proof}
+The complement $H$ of $\{(i,z):z\in C_i\}$ in $\F^2$ meets every vertical line and every graph $z=u+iv$. Write $m=|H|$. Then $m\ge5$. The polynomial
+\[
+ P(X,Y)=\prod_{(i,z)\in H}(Y+iX-z)
+\]
+vanishes at every $(v,u)\in\F^2$. Its homogeneous part of degree $m$ is $(Y^5-YX^4)Q$, since each first coordinate occurs and $\prod_{i\in\F}(Y+iX)=Y^5-YX^4$. Here $Q$ is homogeneous and monic in $Y$ of degree $m-5$. If $m\le8$, the coefficient of $X^4Y^{m-4}$ is $-1$. Both exponents are at most four. Reduction by $X^5=X$ and $Y^5=Y$ preserves this coefficient because each reduction lowers total degree. But a polynomial of degree at most four in each variable vanishing on $\F^2$ is zero by interpolation in each variable. Hence $m\ge9$.
+\end{proof}
+
+\section{Enumerating the weight arrays}
+Use representatives starting at zero for residues. A row $r$ of the array is $(w_{r+5j})_{j=0}^4$ for $0\le r<5$. The set
+\[
+ U_r=\{j+5z:z\in B_{r+5j},\ 0\le j<5\}\subseteq\Z/25\Z
+\]
+avoids all five-term progressions of nonzero step, since $y\mapsto r+5y$ sends them to forbidden progressions modulo $125$.
+
+For an integer $s$ let $\R_s$ be the set of distinct five-tuples of column sizes of such avoiding subsets of size $s$ modulo $25$, with columns indexed by residues modulo $5$. To compute these sets take all five-tuples of proper subsets $E_j\subset\F$ and form $U=\{j+5z:z\in E_j\}$. Properness excludes the progressions of nonzero step divisible by five. For each
+\[
+ d\in D=\{1,2,3,4,6,7,8,9,11,12\},\quad 0\le a<25,
+\]
+reject $U$ if it contains $(a+id)_{i=0}^4$ modulo $25$. These steps suffice by reversal. Record $(|E_0|,\ldots,|E_4|)$ for each remaining $U$. These $31^5$ tests of subsets give $\R_0=\{(0,0,0,0,0)\}$ and the following counts, with none above $16$.
+\[
+\begin{array}{c|rrrrrrrr}
+s&1&2&3&4&5&6&7&8\\
+|\R_s|&5&15&35&70&121&185&255&320\\
+\hline
+s&9&10&11&12&13&14&15&16\\
+|\R_s|&365&381&365&310&130&50&20&5
+\end{array}
+\]
+
+\paragraph{Restrictions across rows.}
+For the same $d,a$ put $P=(x_0,\ldots,x_4)$, where
+\[
+ x_i=(a+id)\bmod 25,\qquad c_i=\lfloor(a+id)/25\rfloor .
+\]
+Each of these $250$ paths has one cell in each row. A forbidden list would result if some $u,v\in\F$ satisfied
+\[
+ u+iv\in B_{x_i}-c_i\qquad\text{for every }i.
+\]
+Indeed, the start would be $a+25u$ and the step $d+25v$ in $\Z/125\Z$. Lemma~\ref{plane} therefore gives
+\begin{equation}\label{weight}
+ \sum_{i=0}^4 w_{x_i}\le16 \qquad\text{for every path }P .
+\end{equation}
+
+\paragraph{Normalization.}
+Affine permutations with unit multiplier preserve avoidance. Send two different rows of greatest and second greatest size to rows $0$ and $1$, respectively, by an affine map modulo five lifted to $\Z/125\Z$. Next the map $y\mapsto(1+5h)y+5k$ rotates the column labels of row $r$ by $hr+k$ modulo five. Thus we may rotate rows $0$ and $1$ independently so each is lexicographically greatest among its rotations. The other rows are unrestricted by this normalization.
+
+\paragraph{Finite count.}
+For each $16\ge s_0\ge\cdots\ge s_4\ge1$ with sum $65$, take $R_i\in\R_{s_i}$ with the first two rows normalized as above. No row is empty since $4\cdot16<65$. In particular $s_0,s_1\ge13$ since $16+4\cdot12<65$. For each permutation $\pi$ of the row labels fixing $0$ and $1$, set
+\[
+ w_{\pi(i)+5j}=R_i(j)\qquad(0\le i,j<5).
+\]
+Keep exactly the arrays satisfying~\eqref{weight}. Count once per choice of $(s,R,\pi)$ for the ordered count and once per resulting array for the distinct count. Ties in the last three sizes can give several orderings.
+
+For clarity, the check on the last two rows can be written as just $25$ inequalities. For columns $j,k$, take the minimum of $16$ minus the weights of the first three rows on the paths through $\pi(3)+5j$ and $\pi(4)+5k$. Require $R_3(j)+R_4(k)$ to be at most this minimum. This is exactly~\eqref{weight}, since every path occurs for one pair $(j,k)$.
+
+\section{Two rounds of tests on the sets}
+Fix one of the distinct arrays. Use paths of weight at least $15$ with all five weights positive. At each cell $x$ put
+\[
+ \D_x=\{B\subseteq\F:|B|=w_x\}.
+\]
+For each path in use, let $\Lset_P$ be the following set of ordered tuples:
+\[
+ \left\{(C_i)_{i=0}^4:\ |C_i|=w_{x_i},\ C_i\subseteq\F,\quad
+ \forall u,v\in\F\ \exists i\quad u+iv\notin C_i\right\}.
+\]
+Here the $C_i$ are the sets \emph{after} subtracting the carries. The corresponding tuple in the original cells is $(C_i+c_i)_i$. For example, $a=23,d=3$ gives cells $23,1,4,7,10$ with carries $0,1,1,1,1$.
+
+\paragraph{Initial tuples.}
+Take the first path in increasing lexicographic order of $(d,a)$ that has weight $16$, all weights positive and at least two weights equal to four. The enumeration finds such a path in every array. Let $i_1,i_2$ be the first two indices of weight four on this path. Take each tuple in $\Lset_P$ with
+\[
+ C_{i_1}=C_{i_2}=\F\setminus\{0\}.
+\]
+For each tuple separately, start with the families $\D_x$ above and set $\D_{x_i}=\{C_i+c_i\}$ for all five positions on this path.
+
+This covers every possible solution up to a symmetry. The permutation $y\mapsto (1+25h)y+25k$ modulo $125$ fixes the cells and translates $B_x$ by $hx+k$ modulo five. It translates $B_{x_i}-c_i$ by the same amount. Since $x_{i_1}$ and $x_{i_2}$ are different modulo five, we can send their two omitted digits in the shifted sets to zero. All weights, and hence the chosen path, stay fixed.
+
+\paragraph{One round.}
+Use the current families at the start of the round. For every path in use with at least two singleton families, retain from $\Lset_P$ exactly the tuples satisfying
+\[
+ C_i+c_i\in\D_{x_i}\qquad(0\le i\le4).
+\]
+Write $T_{P,x_i}$ for the set of values of $C_i+c_i$ in the retained tuples. Replace all families simultaneously by
+\[
+ \D'_x=\D_x\cap\bigcap_{\substack{P\text{ tested in this round}\\x\text{ on }P}}T_{P,x}.
+\]
+A cell on no tested path keeps its family. If any family becomes empty, the initial tuple is ruled out. Otherwise perform the second round by the same rule. For example, if a path has no retained tuple, all five of its new families are empty. If a solution existed, its five sets on each tested path would supply a retained tuple, so no round could remove any set belonging to that solution.
+
+\paragraph{Results of the enumeration.}
+The following counts use only the finite definitions above. For each distinct array count its initial tuples once. The last two columns count arrays according to the maximum number of rounds needed over those tuples.
+\[
+\begin{array}{ccrrrrr}
+\hline
+s_0 & s_1 & \text{Ordered} & \text{Distinct} & \text{Initial tuples} & \text{One round} & \text{Two rounds}\\
+\hline
+15&15&1{,}920&960&13{,}440&24&936\\
+16&15&19{,}016&10{,}708&175{,}592&1{,}372&9{,}336\\
+16&16&40{,}500&28{,}465&461{,}540&8{,}443&20{,}022\\
+\hline
+\end{array}
+\]
+Every other pair of leading sizes gives zero arrays. Every one of the $40{,}133$ distinct arrays has initial tuples, and none of the $650{,}572$ tuples survives two rounds. Thus the putative set of size $65$ cannot exist. Taking complements gives $125-64=61$ for the minimum hitting size.
+
+\paragraph{Extent of verification.}
+The counts are computational. They can be regenerated from the row sets, path conditions and two simultaneous intersections given above. The table records the results of the computation. It does not constitute a separately checkable certificate of the exclusions, and verifying the exclusion requires a fresh computation. The lower bound has a direct proof independent of these counts.
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author assumes full responsibility for the correctness of this manuscript.
+
+\begin{thebibliography}{4}
+\bibitem{BS} A.~E.~Brouwer and A.~Schrijver, \emph{The blocking number of an affine space}, J. Combin. Theory Ser. A \textbf{24} (1978), 251--253.
+\bibitem{H} L.~Halbeisen and S.~Halbeisen, \emph{Avoiding arithmetic progressions in cyclic groups}, Elem. Math. \textbf{60} (2005), 114--123, \href{https://doi.org/10.4171/EM/16}{doi:10.4171/EM/16}
+\bibitem{J} R.~E.~Jamison, \emph{Covering finite fields with cosets of subspaces}, J. Combin. Theory Ser. A \textbf{22} (1977), 253--266.
+\bibitem{Y} Z.~Yang, \emph{On the Independence Number of Some Hypergraph}, M.S. thesis, Auburn University, 2018, \url{https://hdl.handle.net/10415/6270}
+\end{thebibliography}
+
+\end{document}
